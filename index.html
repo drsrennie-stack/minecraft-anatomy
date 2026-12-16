@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SomaForge: Answer, Earn, Build the Body</title>
+<meta name="description" content="A 3D block-building game for anatomy and physiology students. Answer depth of knowledge questions to earn tissue blocks, then build body structures. Created by Dr. Sharilyn Rennie.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cpath d=%27M32 4 58 18 32 32 6 18Z%27 fill=%27%23EFE6D2%27/%3E%3Cpath d=%27M6 18 32 32v28L6 46Z%27 fill=%27%23B8363D%27/%3E%3Cpath d=%27M58 18 32 32v28l26-14Z%27 fill=%27%23B9D2DE%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700&family=Lora:ital@0;1&family=Plus+Jakarta+Sans:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1E3D4C; --navy-deep:#142a36; --navy-tint:#EDF1F3; --gold:#B8924A; --terra:#C2734D; --terra-dark:#A0522D;
+  --white:#FFFFFF; --off:#FAFAF9; --muted:#4a5a63;
+  --shadow:0 1px 3px rgba(0,0,0,0.08); --shadow-hover:0 8px 16px rgba(0,0,0,0.10);
+  --focus:0 0 0 3px #FFFFFF, 0 0 0 6px #142a36;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+[tabindex="-1"]:focus{box-shadow:none;outline:none}
+html,body{margin:0;height:100%;min-height:640px;background:var(--off);color:var(--navy);font-family:"Lora",Georgia,serif;overflow:hidden}
+h1,h2,h3{font-family:"Plus Jakarta Sans",system-ui,sans-serif;margin:0}
+h1{font-weight:800;color:var(--navy)}
+h2,h3{font-weight:600;color:var(--terra-dark)}
+button,select,input{font:inherit}
+button{font-family:"DM Sans",system-ui,sans-serif;cursor:pointer}
+:focus-visible{outline:none;box-shadow:var(--focus);border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--navy);color:#fff;padding:10px 14px;border-radius:8px;font-family:"DM Sans",sans-serif;text-decoration:none}
+.skip:focus{top:12px}
+.eyebrow{font-family:"DM Sans",sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--terra-dark);font-weight:700;margin:0 0 6px}
+kbd{font-family:"DM Sans",sans-serif;font-size:.85em;background:var(--navy-tint);border:1px solid var(--navy);border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--navy)}
+
+#view{position:fixed;inset:0;width:100vw;height:100vh;display:block;outline:none}
+#view:focus-visible{box-shadow:inset 0 0 0 4px #FFFFFF, inset 0 0 0 7px #142a36;border-radius:0}
+
+/* ---------- start screen ---------- */
+.start{position:fixed;inset:0;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px;background:rgba(250,250,249,0.55)}
+.start-card{background:var(--white);border:1px solid var(--navy);border-radius:16px;box-shadow:var(--shadow-hover);max-width:880px;width:100%;padding:28px 32px}
+.brand{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.brand h1{font-size:clamp(38px,6vw,60px);letter-spacing:-.02em;line-height:1}
+.brand h1 .tm{color:var(--terra-dark)}
+.logo-cube{width:64px;height:64px}
+.sub{font-family:"Plus Jakarta Sans",sans-serif;font-weight:600;color:var(--terra-dark);font-size:20px;margin:10px 0 2px}
+.byline{font-style:italic;color:var(--muted);margin:0 0 18px}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend,.flabel{font-family:"Plus Jakarta Sans",sans-serif;font-weight:600;color:var(--terra-dark);font-size:18px;margin-bottom:10px;padding:0;display:block}
+.subjects{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.subject{position:relative;display:block;background:#fff;border:1px solid var(--navy);border-radius:12px;padding:16px 18px;cursor:pointer;box-shadow:var(--shadow);transition:transform 200ms ease, box-shadow 200ms ease}
+.subject:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
+.subject input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.subject .s-name{font-family:"Plus Jakarta Sans",sans-serif;font-weight:800;font-size:22px;color:var(--navy);display:flex;align-items:center;gap:10px}
+.subject .s-desc{display:block;margin-top:6px;color:var(--muted);font-size:15px}
+.subject:has(input:checked){border:2px solid var(--navy);background:var(--navy-tint)}
+.subject:has(input:focus-visible){box-shadow:var(--focus)}
+.subject .check{width:20px;height:20px;border:2px solid var(--navy);border-radius:50%;display:inline-grid;place-items:center;flex:none}
+.subject:has(input:checked) .check::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--navy)}
+select{width:100%;padding:10px 12px;border:1px solid var(--navy);border-radius:8px;background:#fff;color:var(--navy);font-family:"DM Sans",sans-serif;font-size:16px}
+select:disabled{opacity:.6}
+.hint{font-style:italic;color:var(--muted);font-size:15px;margin:8px 0 0}
+.dok-table{width:100%;border-collapse:collapse;margin:6px 0 4px;font-size:15px}
+.dok-table th,.dok-table td{text-align:left;padding:8px 10px;border-bottom:1px solid #d5dde1;vertical-align:top}
+.dok-table th{font-family:"DM Sans",sans-serif;color:var(--navy)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;align-items:center}
+.btn{border:1px solid var(--navy);background:#fff;color:var(--navy);padding:11px 18px;border-radius:10px;font-weight:700;font-size:16px;box-shadow:var(--shadow);transition:transform 200ms ease, box-shadow 200ms ease, background 200ms ease}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
+.btn.primary{background:var(--navy);color:#fff}
+.btn.primary:hover{background:var(--navy-deep)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.status{font-family:"DM Sans",sans-serif;color:var(--navy);font-size:15px;margin:10px 0 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media (max-width:720px){.grid2,.subjects{grid-template-columns:1fr}.start-card{padding:20px}}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud > *{pointer-events:auto}
+.hud-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;pointer-events:none}
+.hud-top > *{pointer-events:auto}
+.panel{background:rgba(255,255,255,0.96);border:1px solid var(--navy);border-radius:12px;box-shadow:var(--shadow)}
+.hud-left{display:flex;align-items:center;gap:12px;padding:8px 12px;flex-wrap:wrap}
+.hud-left .name{font-family:"Plus Jakarta Sans",sans-serif;font-weight:800;font-size:18px}
+.chip{font-family:"DM Sans",sans-serif;font-size:13px;font-weight:700;border:1px solid var(--terra-dark);color:var(--terra-dark);border-radius:999px;padding:2px 10px;text-transform:uppercase;letter-spacing:.05em}
+.meter{font-family:"DM Sans",sans-serif;font-size:14px;color:var(--navy)}
+.meter b{font-size:16px}
+.hud-right{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hud-btn{border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;box-shadow:var(--shadow);transition:transform 200ms ease, box-shadow 200ms ease}
+.hud-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
+.hud-btn.earn{background:var(--navy);color:#fff;border-color:var(--navy);font-size:15px;padding:9px 16px}
+.hud-btn.earn:hover{background:var(--navy-deep)}
+.hud-btn kbd{margin-left:6px;background:#fff;color:var(--navy)}
+#crosshair{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);pointer-events:none}
+#crosshair::before,#crosshair::after{content:"";position:absolute;background:#fff;box-shadow:0 0 0 1px rgba(20,42,54,.9)}
+#crosshair::before{left:10px;top:2px;width:2px;height:18px}
+#crosshair::after{top:10px;left:2px;height:2px;width:18px}
+#target-label{position:absolute;left:50%;top:calc(50% + 26px);transform:translateX(-50%);font-family:"DM Sans",sans-serif;font-weight:700;font-size:14px;color:#fff;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8);pointer-events:none;white-space:nowrap}
+.hotbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:calc(100vw - 24px);padding:8px}
+#hotbar-list{display:flex;gap:6px;list-style:none;margin:0;padding:0;overflow-x:auto}
+#hotbar-list .empty{font-family:"DM Sans",sans-serif;padding:8px 12px;font-size:15px}
+.slot{position:relative;width:58px;height:58px;border:1px solid var(--navy);border-radius:10px;background:#fff;padding:4px;display:grid;place-items:center;transition:transform 200ms ease, box-shadow 200ms ease}
+.slot img{width:44px;height:44px;image-rendering:pixelated}
+.slot[aria-pressed="true"]{border:3px solid var(--navy);box-shadow:0 0 0 3px var(--gold);background:var(--navy-tint);transform:translateY(-3px)}
+.slot.rare{box-shadow:0 0 0 1px var(--gold), 0 0 12px rgba(184,146,74,.55)}
+.slot .count{position:absolute;right:4px;bottom:2px;font-family:"DM Sans",sans-serif;font-weight:700;font-size:13px;color:#fff;background:var(--navy);border-radius:6px;padding:0 4px}
+.slot .key{position:absolute;left:4px;top:2px;font-family:"DM Sans",sans-serif;font-size:11px;color:var(--navy);font-weight:700}
+#click-hint{position:absolute;left:50%;top:calc(50% + 60px);transform:translateX(-50%);font-family:"DM Sans",sans-serif;font-size:14px;padding:6px 12px;text-align:center;pointer-events:none;max-width:min(420px,90vw)}
+#toasts{position:fixed;right:14px;bottom:96px;display:flex;flex-direction:column;gap:8px;align-items:flex-end;z-index:20;pointer-events:none}
+.toast{background:#fff;border:1px solid var(--navy);border-left:4px solid var(--terra);border-radius:10px;padding:10px 14px;max-width:340px;font-family:"DM Sans",sans-serif;font-size:15px;color:var(--navy);box-shadow:var(--shadow-hover);animation:tin 260ms ease}
+.toast.rare{border-left-color:var(--gold)}
+.toast.out{opacity:0;transition:opacity 400ms ease}
+@keyframes tin{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+#tip{position:fixed;z-index:60;max-width:300px;background:var(--navy-deep);color:#fff;font-family:"DM Sans",sans-serif;font-size:14px;line-height:1.4;padding:8px 10px;border-radius:8px;pointer-events:none}
+
+/* ---------- dialogs ---------- */
+dialog{border:1px solid var(--navy);border-radius:16px;padding:0;max-width:760px;width:calc(100vw - 24px);max-height:calc(100vh - 24px);background:#fff;color:var(--navy);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(20,42,54,.45)}
+.dlg-body{padding:24px 26px;overflow:auto;max-height:calc(100vh - 26px);position:relative}
+.dlg-body h2{font-size:24px;margin-bottom:6px}
+.close{position:absolute;top:12px;right:12px;width:40px;height:40px;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:10px;font-size:22px;line-height:1}
+.lead{font-style:italic;color:var(--muted);margin:0 0 14px}
+.dok-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:620px){.dok-grid{grid-template-columns:1fr}}
+.dok-btn{text-align:left;background:#fff;border:2px solid var(--gold);border-radius:12px;padding:14px 16px;color:var(--navy);display:grid;gap:3px;box-shadow:var(--shadow);transition:transform 200ms ease, box-shadow 200ms ease}
+.dok-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:var(--shadow-hover)}
+.dok-btn:disabled{border:2px dashed #8a959b;color:#4f5a60;cursor:not-allowed;box-shadow:none}
+.dok-tag{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--terra-dark);font-weight:700}
+.dok-btn:disabled .dok-tag{color:#4f5a60}
+.dok-name{font-family:"Plus Jakarta Sans",sans-serif;font-weight:800;font-size:20px}
+.dok-blurb{font-family:"Lora",serif;font-style:italic;font-size:15px}
+.dok-reward{font-weight:700;font-size:15px}
+.dok-count{font-size:13px;color:var(--muted)}
+.callout{border:1px solid var(--terra);border-radius:12px;padding:12px 14px;margin:0 0 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.callout p{margin:0;flex:1 1 260px}
+.q-meta{font-family:"DM Sans",sans-serif;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--terra-dark);font-weight:700;margin:0 0 8px}
+#q-form legend{font-family:"Plus Jakarta Sans",sans-serif;font-weight:600;color:var(--navy);font-size:20px;line-height:1.35;margin-bottom:14px}
+.opt{margin:0 0 10px}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt label{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--navy);border-radius:10px;padding:12px 14px;cursor:pointer;font-size:17px;line-height:1.4;background:#fff;transition:transform 200ms ease, box-shadow 200ms ease}
+.opt label:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
+.opt input:checked + label{border:2px solid var(--navy);background:var(--navy-tint)}
+.opt input:focus-visible + label{box-shadow:var(--focus)}
+.letter{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--navy);display:grid;place-items:center;font-family:"DM Sans",sans-serif;font-weight:700;font-size:14px}
+.opt input:checked + label .letter{background:var(--navy);color:#fff}
+.err{color:#8b1e1e;font-family:"DM Sans",sans-serif;font-weight:700;min-height:1.2em;margin:4px 0}
+.fb-ok,.fb-no{font-size:26px;font-family:"Plus Jakarta Sans",sans-serif;font-weight:800}
+.fb-ok{color:var(--navy)} .fb-no{color:#8b1e1e}
+#fb-reward{font-family:"DM Sans",sans-serif;font-weight:700;font-size:17px}
+#fb-expl{font-size:16px;line-height:1.55}
+#fb-expl h3{font-size:17px;margin-top:14px}
+.notes{padding-left:0;list-style:none}
+.notes li{border:1px solid #c7d1d6;border-radius:10px;padding:10px 12px;margin:0 0 8px}
+.notes li.is-correct{border:2px solid var(--navy);background:var(--navy-tint)}
+.notes li.is-chosen:not(.is-correct){border:2px dashed #8b1e1e}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.goal-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.goal{border:2px solid var(--gold);border-radius:12px;padding:12px 14px}
+.goal.done{border:1px solid var(--navy);background:var(--navy-tint)}
+.goal h3{font-size:18px}
+.goal .why{font-style:italic;font-size:15px;margin:4px 0 8px;color:var(--muted)}
+.badge{font-family:"DM Sans",sans-serif;font-size:12px;background:var(--navy);color:#fff;border-radius:999px;padding:2px 8px;vertical-align:middle}
+.reqs{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.reqs li{display:grid;grid-template-columns:28px 1fr 120px 70px;gap:8px;align-items:center;font-family:"DM Sans",sans-serif;font-size:14px}
+.reqs img{width:26px;height:26px;image-rendering:pixelated}
+progress{width:120px;height:12px;accent-color:var(--navy)}
+.controls{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px;margin:8px 0 14px}
+.controls dt{font-family:"DM Sans",sans-serif;font-weight:700}
+.controls dd{margin:0}
+.settings{display:grid;gap:12px;margin:8px 0 16px}
+.settings label{font-family:"DM Sans",sans-serif;display:flex;gap:10px;align-items:center}
+.settings input[type=checkbox]{width:20px;height:20px;accent-color:var(--navy)}
+.stats{width:100%;border-collapse:collapse;font-family:"DM Sans",sans-serif;font-size:15px}
+.stats th,.stats td{text-align:left;padding:6px 8px;border-bottom:1px solid #d5dde1}
+.foot{font-size:13px;color:var(--muted);font-style:italic;margin-top:14px}
+
+body.rm *, body.rm *::before, body.rm *::after{animation:none !important;transition:none !important}
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation:none !important;transition:none !important} }
+</style>
+</head>
+<body>
+<a class="skip" href="#start">Skip to game setup</a>
+
+<canvas id="view" tabindex="-1" aria-hidden="true" aria-label="SomaForge 3D building world" aria-describedby="view-help"></canvas>
+<p id="view-help" class="sr-only">A 3D world built from body tissue blocks. Move with W, A, S, and D. Look around with the arrow keys or the mouse. Space jumps. Press Enter or K to place your selected block and Delete or J to clear the block you are facing. Press T to hear what you are facing. Press Q to answer a question and earn blocks, B for build goals, H for help, and M for the menu.</p>
+
+<div id="hud" hidden>
+  <div class="hud-top">
+    <div class="panel hud-left">
+      <span class="name">SomaForge</span>
+      <span class="chip" id="hud-subject">Anatomy</span>
+      <span class="meter">Streak <b id="hud-streak">0</b></span>
+      <span class="meter">Earned <b id="hud-earned">0</b></span>
+      <button type="button" class="hud-btn earn" id="btn-earn">Earn blocks<kbd>Q</kbd></button>
+    </div>
+    <nav class="hud-right" aria-label="Game menu">
+      <button type="button" class="hud-btn" id="btn-goals">Build goals<kbd>B</kbd></button>
+      <button type="button" class="hud-btn" id="btn-help">Help<kbd>H</kbd></button>
+      <button type="button" class="hud-btn" id="btn-menu">Menu<kbd>M</kbd></button>
+    </nav>
+  </div>
+  <div id="crosshair" aria-hidden="true"></div>
+  <div id="target-label" aria-hidden="true"></div>
+  <div id="click-hint" class="panel" hidden>Click the world to look with the mouse. Keyboard only? Arrow keys look around.</div>
+  <section class="panel hotbar" aria-label="Your blocks">
+    <ul id="hotbar-list"></ul>
+  </section>
+</div>
+<div id="sr-status" class="sr-only" aria-live="polite"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="tip" role="tooltip" hidden></div>
+
+<main id="start" class="start" tabindex="-1" hidden>
+  <div class="start-card">
+    <p class="eyebrow">MedMasters Collaborative · Anatomy &amp; Physiology</p>
+    <div class="brand">
+      <svg class="logo-cube" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 58 18 32 32 6 18Z" fill="#EFE6D2" stroke="#1E3D4C" stroke-width="2"/><path d="M6 18 32 32v28L6 46Z" fill="#B8363D" stroke="#1E3D4C" stroke-width="2"/><path d="M58 18 32 32v28l26-14Z" fill="#B9D2DE" stroke="#1E3D4C" stroke-width="2"/><circle cx="32" cy="18" r="5" fill="none" stroke="#A0522D" stroke-width="2"/><circle cx="32" cy="18" r="1.6" fill="#A0522D"/></svg>
+      <h1 tabindex="-1">Soma<span class="tm">Forge</span></h1>
+    </div>
+    <p class="sub">Answer questions. Earn tissue blocks. Build the body.</p>
+    <p class="byline">Created by Dr. Sharilyn Rennie</p>
+
+    <fieldset>
+      <legend>1. Choose your subject</legend>
+      <div class="subjects">
+        <label class="subject"><input type="radio" name="subject" value="anatomy"><span class="s-name"><span class="check" aria-hidden="true"></span>Anatomy</span><span class="s-desc">5,448 questions on body structure: where things are, what they are made of, and how they are organized.</span></label>
+        <label class="subject"><input type="radio" name="subject" value="physiology"><span class="s-name"><span class="check" aria-hidden="true"></span>Physiology</span><span class="s-desc">5,011 questions on body function: how cells, organs, and systems work and stay in balance.</span></label>
+      </div>
+    </fieldset>
+
+    <div class="grid2">
+      <div>
+        <label class="flabel" for="focus">2. Pick a focus (optional)</label>
+        <select id="focus" disabled><option value="all">All topics</option></select>
+        <p id="pool-info" class="hint" aria-live="polite">Choose a subject to see topics.</p>
+      </div>
+      <div>
+        <h2 class="flabel">How you earn blocks</h2>
+        <table class="dok-table">
+          <caption class="sr-only">Blocks earned for each depth of knowledge level</caption>
+          <thead><tr><th scope="col">Level</th><th scope="col">What it asks</th><th scope="col">Blocks</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">DOK 1</th><td>Recall a fact or term</td><td>1</td></tr>
+            <tr><th scope="row">DOK 2</th><td>Apply a concept</td><td>2</td></tr>
+            <tr><th scope="row">DOK 3</th><td>Analyze a scenario</td><td>3, rare chance</td></tr>
+            <tr><th scope="row">DOK 4</th><td>Extend across systems (coming soon)</td><td>4, rare block</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn primary" id="btn-play" disabled>Start building</button>
+      <button type="button" class="btn" id="btn-help-start">How to play</button>
+    </div>
+    <p id="load-status" class="status" aria-live="polite"></p>
+    <p class="foot">Your progress is saved only in this browser on this device. SomaForge never asks for your name or any personal information.</p>
+  </div>
+</main>
+
+<dialog id="dlg-question" aria-labelledby="q-title">
+  <div class="dlg-body">
+    <button type="button" class="close" data-close aria-label="Close question panel">&times;</button>
+    <h2 id="q-title" tabindex="-1">Earn blocks</h2>
+    <section id="q-pick">
+      <p class="lead">Pick a level. Deeper questions earn more blocks. The blocks you get match the topic of the question.</p>
+      <div id="review-callout" class="callout" hidden><p id="review-text"></p><button type="button" class="btn" id="btn-review">Try it again</button></div>
+      <div id="dok-grid" class="dok-grid"></div>
+    </section>
+    <form id="q-form" hidden novalidate>
+      <p class="q-meta" id="q-meta"></p>
+      <fieldset>
+        <legend id="q-text" tabindex="-1"></legend>
+        <div id="q-options"></div>
+      </fieldset>
+      <p id="q-error" class="err" aria-live="assertive"></p>
+      <button type="submit" class="btn primary">Check answer</button>
+    </form>
+    <section id="q-feedback" hidden aria-live="polite">
+      <p id="fb-title" tabindex="-1"></p>
+      <p id="fb-reward"></p>
+      <div id="fb-expl"></div>
+      <div class="row">
+        <button type="button" class="btn primary" id="btn-another">Another question</button>
+        <button type="button" class="btn" id="btn-build">Back to building</button>
+      </div>
+    </section>
+  </div>
+</dialog>
+
+<dialog id="dlg-goals" aria-labelledby="goals-title">
+  <div class="dlg-body">
+    <button type="button" class="close" data-close aria-label="Close build goals">&times;</button>
+    <h2 id="goals-title" tabindex="-1">Build goals</h2>
+    <p class="lead">Place the right tissues anywhere in your world to complete a structure. Each finished goal earns 2 rare blocks.</p>
+    <ul id="goal-list" class="goal-list"></ul>
+  </div>
+</dialog>
+
+<dialog id="dlg-help" aria-labelledby="help-title">
+  <div class="dlg-body">
+    <button type="button" class="close" data-close aria-label="Close help">&times;</button>
+    <h2 id="help-title" tabindex="-1">How to play</h2>
+    <p class="lead">Every block in SomaForge is a real body tissue. You start with none. Answer questions to earn them, then build.</p>
+    <h3>Earning blocks</h3>
+    <p>Press <kbd>Q</kbd> or the Earn blocks button. Choose a depth of knowledge (DOK) level. A correct DOK 1 answer earns 1 block, DOK 2 earns 2, DOK 3 earns 3 with a chance at a rare block, and DOK 4 earns 4 including a rare block. Five correct in a row earns a bonus rare block. Questions you miss come back later so you can try again.</p>
+    <h3>Controls</h3>
+    <dl class="controls">
+      <dt>W A S D</dt><dd>Move</dd>
+      <dt>Mouse or arrow keys</dt><dd>Look around (click the world first to use the mouse)</dd>
+      <dt>Space</dt><dd>Jump (or rise while flying or swimming)</dd>
+      <dt>F</dt><dd>Toggle flying. Shift lowers you while flying.</dd>
+      <dt>Right click, Enter, or K</dt><dd>Place your selected block</dd>
+      <dt>Left click, Delete, or J</dt><dd>Clear the block you are facing. Blocks you placed go back to your inventory.</dd>
+      <dt>1 to 9, mouse wheel, [ and ]</dt><dd>Choose a block</dd>
+      <dt>T</dt><dd>Hear what you are facing</dd>
+      <dt>Q, B, H, M</dt><dd>Earn blocks, build goals, help, menu</dd>
+      <dt>Esc</dt><dd>Release the mouse, then open the menu</dd>
+    </dl>
+    <p>Hover over or tab to any block in your bar to see what that tissue is.</p>
+    <div class="row"><button type="button" class="btn primary" data-close data-autofocus>Got it</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlg-menu" aria-labelledby="menu-title">
+  <div class="dlg-body">
+    <button type="button" class="close" data-close aria-label="Close menu">&times;</button>
+    <h2 id="menu-title" tabindex="-1">Menu</h2>
+    <div class="row" style="margin-top:4px"><button type="button" class="btn primary" data-close>Resume</button><button type="button" class="btn" id="btn-switch">Change subject or focus</button><button type="button" class="btn" id="btn-newworld">Start a new world</button></div>
+    <h3 style="margin-top:18px">Settings</h3>
+    <div class="settings">
+      <label><input type="checkbox" data-setting="reducedMotion"> Reduce motion (no camera bob, drifting clouds, or particles)</label>
+      <label><input type="checkbox" data-setting="sound"> Sound effects</label>
+      <label><input type="checkbox" data-setting="announce"> Screen reader: announce the block I am facing</label>
+      <label for="set-sens">Mouse sensitivity <input id="set-sens" type="range" min="0.3" max="2.5" step="0.1" data-setting="sensitivity"></label>
+      <label for="set-quality">Graphics <select id="set-quality" data-setting="quality" style="width:auto"><option value="high">High (shadows, sharper)</option><option value="low">Low (faster on older computers)</option></select></label>
+    </div>
+    <h3>Your progress</h3>
+    <table class="stats"><caption class="sr-only">Correct answers by depth of knowledge level</caption>
+      <thead><tr><th scope="col">Level</th><th scope="col">Correct</th><th scope="col">Tried</th><th scope="col">Accuracy</th></tr></thead>
+      <tbody id="stats-body"></tbody></table>
+    <p id="stat-summary" class="hint"></p>
+    <p class="foot">Progress is stored only in this browser. Nothing is sent anywhere.</p>
+  </div>
+</dialog>
+
+<script src="data/dok4-cards.js"></script>
+<script src="somaforge.js"></script>
+<script>
+/* Wire HUD buttons to the same actions as the keyboard shortcuts. */
+(function(){
+  function press(code){ document.getElementById('view').focus(); document.dispatchEvent(new KeyboardEvent('keydown',{code:code,bubbles:true})); }
+  document.getElementById('btn-earn').addEventListener('click', function(){ press('KeyQ'); });
+  document.getElementById('btn-goals').addEventListener('click', function(){ press('KeyB'); });
+  document.getElementById('btn-help').addEventListener('click', function(){ press('KeyH'); });
+  document.getElementById('btn-menu').addEventListener('click', function(){ press('KeyM'); });
+  document.getElementById('btn-help-start').addEventListener('click', function(){ var d=document.getElementById('dlg-help'); d.showModal(); d.querySelector('[data-autofocus]').focus(); });
+})();
+</script>
+<script>
+/* iframe height sender for Kajabi, Canvas, and GitHub Pages embeds */
+(function(){
+  var FRAME_ID = 'somaforge';
+  function sendHeight(){
+    var h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, 640);
+    if (window.parent && window.parent !== window) window.parent.postMessage({ id: FRAME_ID, type: 'iframe-height', height: h }, '*');
+  }
+  window.addEventListener('load', sendHeight);
+  window.addEventListener('resize', sendHeight);
+  if ('ResizeObserver' in window) new ResizeObserver(sendHeight).observe(document.body);
+})();
+</script>
+</body>
+</html>
